@@ -1,3 +1,4 @@
+import AVFoundation
 import Photos
 import PhotosUI
 import UIKit
@@ -22,6 +23,25 @@ enum PhotoLibrary {
         return await withCheckedContinuation { continuation in
             PHImageManager.default().requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, _ in
                 continuation.resume(returning: image)
+            }
+        }
+    }
+
+    /// AVAsset is immutable once loaded; this box carries it across the PhotoKit callback boundary.
+    struct SendableAsset: @unchecked Sendable {
+        let asset: AVAsset
+    }
+
+    /// Local AVAsset for playback; iCloud-only originals are not downloaded.
+    @MainActor
+    static func videoAsset(id: String) async -> SendableAsset? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return nil }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = false
+        options.deliveryMode = .fastFormat
+        return await withCheckedContinuation { continuation in
+            PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, _, _ in
+                continuation.resume(returning: avAsset.map(SendableAsset.init))
             }
         }
     }

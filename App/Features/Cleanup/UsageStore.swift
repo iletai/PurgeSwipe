@@ -13,7 +13,7 @@ final class UsageStore {
     struct LastCleanup: Codable, Equatable {
         var count: Int
         var bytes: Int64
-        var date: Date? = nil
+        var date: Date?
     }
 
     struct State: Codable, Equatable {
@@ -23,16 +23,20 @@ final class UsageStore {
         var deletedToday = 0
         var openedGroups: [String] = []
         var last: LastCleanup?
+        /// One entry per cleanup, for the weekly streak. Optional so older stored state still decodes.
+        var cleanupDates: [Date]?
     }
 
     private(set) var state: State
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private static let key = "usageState"
 
-    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
+    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init, calendar: Calendar = .current) {
         self.defaults = defaults
         self.now = now
+        self.calendar = calendar
         state = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(State.self, from: $0) } ?? State()
     }
 
@@ -57,18 +61,53 @@ final class UsageStore {
         }
     }
 
-    /// Call after PhotoKit confirmed the deletion.
-    func recordDeletion(count: Int, bytes: Int64, isPro: Bool) {
+    /// Call after PhotoKit confirmed the deletion. `date` defaults to now; tests backfill history.
+    func recordDeletion(count: Int, bytes: Int64, isPro: Bool, date: Date? = nil) {
         let counts = isCapped(isPro: isPro)
+        let when = date ?? now()
         mutate { state in
             if counts { state.deletedToday += count }
             state.firstCleanupDone = true
-            state.last = LastCleanup(count: count, bytes: bytes, date: now())
+            state.last = LastCleanup(count: count, bytes: bytes, date: when)
+            state.cleanupDates = Array(((state.cleanupDates ?? []) + [when]).suffix(Self.maxCleanupDates))
         }
     }
 
+    /// Weeks in a row with at least one cleanup, counting back from this week (an idle current week
+    /// does not break it). Board frame 14: the "N weeks clear" pill.
+    var weeksClear: Int {
+        let weeks = Set(cleanupWeeks)
+        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now())?.start else { return 0 }
+        var week = weeks.contains(thisWeek)
+            ? thisWeek
+            : calendar.date(byAdding: .weekOfYear, value: -1, to: thisWeek) ?? thisWeek
+        var count = 0
+        while weeks.contains(week) {
+            count += 1
+            guard let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: week) else { break }
+            week = previous
+        }
+        return count
+    }
+
+    /// Last seven weeks, oldest first; true when that week had a cleanup.
+    var recentWeeks: [Bool] {
+        let weeks = Set(cleanupWeeks)
+        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now())?.start else { return [] }
+        return (0 ..< 7).reversed().map { offset in
+            guard let week = calendar.date(byAdding: .weekOfYear, value: -offset, to: thisWeek) else { return false }
+            return weeks.contains(week)
+        }
+    }
+
+    private var cleanupWeeks: [Date] {
+        (state.cleanupDates ?? []).compactMap { calendar.dateInterval(of: .weekOfYear, for: $0)?.start }
+    }
+
+    private static let maxCleanupDates = 400
+
     private var today: String {
-        let parts = Calendar.current.dateComponents([.year, .month, .day], from: now())
+        let parts = calendar.dateComponents([.year, .month, .day], from: now())
         return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
     }
 

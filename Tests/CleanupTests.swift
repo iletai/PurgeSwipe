@@ -4,9 +4,9 @@ import Testing
 
 @MainActor
 struct UsageStoreTests {
-    private func makeStore(now: @escaping () -> Date = Date.init) -> UsageStore {
+    private func makeStore(now: @escaping () -> Date = Date.init, calendar: Calendar = .current) -> UsageStore {
         let suite = "usage-\(UUID().uuidString)"
-        return UsageStore(defaults: UserDefaults(suiteName: suite) ?? .standard, now: now)
+        return UsageStore(defaults: UserDefaults(suiteName: suite) ?? .standard, now: now, calendar: calendar)
     }
 
     @Test func firstCleanupIsUncappedThenFreeIsCapped() {
@@ -19,7 +19,9 @@ struct UsageStoreTests {
         #expect(store.remainingToday() == UsageStore.dailyDeletionCap)
         store.recordDeletion(count: 10, bytes: 1, isPro: false)
         #expect(store.remainingToday() == UsageStore.dailyDeletionCap - 10)
-        #expect(store.lastCleanup == .init(count: 10, bytes: 1))
+        #expect(store.lastCleanup?.count == 10)
+        #expect(store.lastCleanup?.bytes == 1)
+        #expect(store.lastCleanupDate != nil)
     }
 
     @Test func dailyCountersResetAtMidnight() {
@@ -42,6 +44,34 @@ struct UsageStoreTests {
         #expect(store.canOpen(groupKey: "similar#0", isPro: false))
         #expect(!store.canOpen(groupKey: "similar#2", isPro: false))
         #expect(store.canOpen(groupKey: "similar#2", isPro: true))
+    }
+
+    @Test func weeksClearCountsConsecutiveCleanupWeeks() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 2
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 25)))
+        let store = makeStore(now: { now }, calendar: calendar)
+        #expect(store.weeksClear == 0)
+        #expect(store.recentWeeks.filter(\.self).isEmpty)
+
+        // Cleanup in this week and the two before it.
+        for weeksAgo in [0, 1, 2] {
+            let day = try #require(calendar.date(byAdding: .weekOfYear, value: -weeksAgo, to: now))
+            store.recordDeletion(count: 1, bytes: 1, isPro: true, date: day)
+        }
+        #expect(store.weeksClear == 3)
+        #expect(Array(store.recentWeeks.suffix(3)) == [true, true, true])
+        #expect(Array(store.recentWeeks.prefix(4)) == [false, false, false, false])
+    }
+
+    @Test func idleCurrentWeekKeepsTheStreak() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 2
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 25)))
+        let lastWeek = try #require(calendar.date(byAdding: .weekOfYear, value: -1, to: now))
+        let store = makeStore(now: { now }, calendar: calendar)
+        store.recordDeletion(count: 1, bytes: 1, isPro: true, date: lastWeek)
+        #expect(store.weeksClear == 1)
     }
 }
 

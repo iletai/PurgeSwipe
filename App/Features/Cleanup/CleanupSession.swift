@@ -6,6 +6,8 @@ import Observation
 final class CleanupSession {
     private(set) var decks: [DeckKind: [CleanupAsset]] = [:]
     private(set) var decisions: [String: Decision] = [:]
+    /// Pinned ids kept out of every deck. `HomeView` syncs this from `PinStore` before each scan.
+    var excludedIDs: Set<String> = []
     private var positions: [DeckKind: Int] = [:]
     private var history: [DeckKind: [(id: String, previous: Decision?)]] = [:]
 
@@ -23,8 +25,9 @@ final class CleanupSession {
 
     /// Analysis finished (or refreshed) a deck. Decisions for assets that still exist survive.
     func setDeck(_ kind: DeckKind, _ assets: [CleanupAsset]) {
-        decks[kind] = assets
-        positions[kind] = min(position(kind), assets.count)
+        let visible = assets.filter { !excludedIDs.contains($0.id) }
+        decks[kind] = visible
+        positions[kind] = min(position(kind), visible.count)
         history[kind] = nil
     }
 

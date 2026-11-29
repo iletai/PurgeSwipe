@@ -7,6 +7,7 @@ struct DeckView: View {
 
     @Environment(CleanupSession.self) private var session
     @Environment(UsageStore.self) private var usage
+    @Environment(PinStore.self) private var pins
     @Environment(AppRouter.self) private var router
     @Environment(\.isPro) private var isPro
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,6 +18,8 @@ struct DeckView: View {
     @State private var keepCount = 0
     @State private var deleteCount = 0
     @State private var undoCount = 0
+    @State private var pinTip = false
+    @State private var pinTipTask: Task<Void, Never>?
 
     private static let swipeThreshold: CGFloat = 90
 
@@ -24,6 +27,7 @@ struct DeckView: View {
     private var index: Int { session.position(kind) }
     private var current: CleanupAsset? { index < assets.count ? assets[index] : nil }
     private var currentLocked: Bool { isLocked(index) }
+    private var currentPinned: Bool { current.map { pins.isPinned($0.id) } ?? false }
 
     private var progress: Double {
         assets.isEmpty ? 0 : Double(min(index, assets.count)) / Double(assets.count)
@@ -38,6 +42,7 @@ struct DeckView: View {
         .overlay(alignment: .top) { topBar }
         .overlay(alignment: .bottom) { bottomBar }
         .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .preferredColorScheme(.dark)
         .sensoryFeedback(.success, trigger: keepCount)
         .sensoryFeedback(.impact(weight: .medium), trigger: deleteCount)
@@ -91,7 +96,7 @@ struct DeckView: View {
     }
 
     private func topCard(_ asset: CleanupAsset) -> some View {
-        PhotoView(id: asset.id, targetSize: Self.cardSize)
+        cardBody(asset)
             .overlay(alignment: .bottom) { cardFooter(asset) }
             .overlay(alignment: .topTrailing) { ageStamp(asset) }
             .overlay(alignment: .topLeading) { stamp(
@@ -128,6 +133,15 @@ struct DeckView: View {
             .accessibilityLabel(Text("deck.position \(index + 1) \(assets.count)"))
             .accessibilityAction(named: Text("deck.keep")) { decide(.keep) }
             .accessibilityAction(named: Text("deck.delete")) { decide(.delete) }
+    }
+
+    @ViewBuilder
+    private func cardBody(_ asset: CleanupAsset) -> some View {
+        if asset.isVideo {
+            VideoCard(asset: asset)
+        } else {
+            PhotoView(id: asset.id, targetSize: Self.cardSize)
+        }
     }
 
     private func cardFooter(_ asset: CleanupAsset) -> some View {
@@ -232,6 +246,20 @@ struct DeckView: View {
         undoCount += 1
     }
 
+    /// Pin protects a shot from every purge, so it is also kept and the deck advances.
+    private func togglePin() {
+        guard let current else { return }
+        guard pins.toggle(current.id) else { return }
+        withAnimation(.snappy) { pinTip = true }
+        pinTipTask?.cancel()
+        pinTipTask = Task {
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.smooth) { pinTip = false }
+        }
+        decide(.keep)
+    }
+
     // MARK: Chrome
 
     private var topBar: some View {
@@ -263,7 +291,17 @@ struct DeckView: View {
                 .overlay(Capsule().strokeBorder(.white.opacity(0.12), lineWidth: 1))
 
                 Spacer(minLength: 0)
-                Color.clear.frame(width: 44, height: 44)
+                Button { togglePin() } label: {
+                    Image(systemName: currentPinned ? "pin.fill" : "pin")
+                        .font(.title3.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .background(.white.opacity(currentPinned ? 0.24 : 0.12), in: .circle)
+                        .overlay(Circle().strokeBorder(.white.opacity(0.14), lineWidth: 1))
+                }
+                .accessibilityLabel(currentPinned ? "deck.unpin" : "deck.pin")
+                .accessibilityIdentifier("deck.pin")
+                .disabled(current == nil || currentLocked)
+                .opacity(current == nil || currentLocked ? 0.4 : 1)
             }
             BrandProgressBar(fraction: progress, height: 3)
                 .opacity(assets.isEmpty ? 0 : 1)
@@ -278,6 +316,17 @@ struct DeckView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 12) {
+            if pinTip {
+                Label("deck.pinTip", systemImage: "pin.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Palette.deckInk)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Brand.gold, in: .capsule)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityIdentifier("deck.pinTip")
+            }
+
             Text("deck.hint")
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.62))
@@ -302,13 +351,13 @@ struct DeckView: View {
                 .opacity(session.canUndo(kind) ? 1 : 0.4)
 
                 decisionButton(
-                    "checkmark", key: "deck.keep", fill: Palette.deckKeep,
-                    foreground: Palette.deckInk, disabled: current == nil || currentLocked
+                    "checkmark", key: "deck.keep", colors: (Palette.deckKeep, Palette.deckInk),
+                    disabled: current == nil || currentLocked
                 ) { decide(.keep) }
 
                 decisionButton(
-                    "trash.fill", key: "deck.delete", fill: Palette.deckDelete,
-                    foreground: .white, disabled: current == nil || currentLocked
+                    "trash.fill", key: "deck.delete", colors: (Palette.deckDelete, .white),
+                    disabled: current == nil || currentLocked
                 ) { decide(.delete) }
             }
         }
@@ -318,20 +367,22 @@ struct DeckView: View {
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
         .background(LinearGradient(colors: [.clear, Palette.deckInk.opacity(0.94)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .animation(.snappy, value: pinTip)
     }
 
     /// `key` is both the localized label and the UI-test identifier.
     private func decisionButton(
-        _ symbol: String, key: String, fill: Color, foreground: Color, disabled: Bool, action: @escaping () -> Void
+        _ symbol: String, key: String, colors: (fill: Color, foreground: Color), disabled: Bool,
+        action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: symbol).font(.headline)
                 Text(LocalizedStringKey(key)).font(.headline)
             }
-            .foregroundStyle(foreground)
+            .foregroundStyle(colors.foreground)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(fill, in: .rect(cornerRadius: Metrics.cardRadius))
+            .background(colors.fill, in: .rect(cornerRadius: Metrics.cardRadius))
         }
         .disabled(disabled)
         .opacity(disabled ? 0.4 : 1)

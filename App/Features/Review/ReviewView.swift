@@ -110,24 +110,25 @@ struct ReviewView: View {
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
             }
-            Button {
-                if overCap { router.present(sheet: .paywall) } else { Task { await deleteMarked() } }
-            } label: {
-                HStack {
-                    if phase == .deleting {
-                        ProgressView()
-                    } else if overCap {
-                        Image(systemName: "lock.fill")
-                    }
-                    Text("review.delete \(marked.countLabel)")
+            if overCap {
+                Button {
+                    router.present(sheet: .paywall)
+                } label: {
+                    deleteLabel
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.brand)
+                .disabled(phase == .deleting)
+                .accessibilityIdentifier("review.delete")
+            } else {
+                Button {
+                    Task { await deleteMarked() }
+                } label: {
+                    deleteLabel
+                }
+                .buttonStyle(.destructiveFill)
+                .disabled(phase == .deleting)
+                .accessibilityIdentifier("review.delete")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(overCap ? .accentColor : Palette.destructive)
-            .controlSize(.large)
-            .disabled(phase == .deleting)
-            .accessibilityIdentifier("review.delete")
             Button {
                 if let kind = session.jumpToFirstMarked() { router.replacePath([.deck(kind)]) }
             } label: {
@@ -141,6 +142,18 @@ struct ReviewView: View {
         .padding(.bottom, 8)
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
+    }
+
+    private var deleteLabel: some View {
+        HStack {
+            if phase == .deleting {
+                ProgressView().tint(.white)
+            } else if overCap {
+                Image(systemName: "lock.fill")
+            }
+            Text("review.delete \(marked.countLabel)")
+        }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Delete

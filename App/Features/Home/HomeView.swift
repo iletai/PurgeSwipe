@@ -6,6 +6,8 @@ struct HomeView: View {
     @Environment(LibraryModel.self) private var library
     @Environment(CleanupSession.self) private var session
     @Environment(UsageStore.self) private var usage
+    @Environment(PinStore.self) private var pins
+    @Environment(AppTabs.self) private var tabs
     @Environment(AppRouter.self) private var router
     @Environment(\.isPro) private var isPro
     @Environment(\.openURL) private var openURL
@@ -16,15 +18,28 @@ struct HomeView: View {
             VStack(spacing: 20) {
                 if library.isLoading {
                     skeleton
+                } else if !library.access.canRead {
+                    accessNotice
                 } else if library.isEmptyLibrary {
                     emptyLibrary
-                } else if library.access.canRead {
-                    hero
-                    if let last = usage.lastCleanup { lastCleanupCard(last) }
-                    byDeck
-                    olderQueue
                 } else {
-                    accessNotice
+                    if library.access == .limited { limitedBanner }
+                    if library.scanFailed {
+                        scanFailedCard
+                    } else if screenshotsReady {
+                        hero
+                        if let last = usage.lastCleanup {
+                            LastCleanupCard(last: last)
+                            if usage.weeksClear > 0 {
+                                StreakCard(weeksClear: usage.weeksClear, recentWeeks: usage.recentWeeks)
+                            }
+                        }
+                        byDeck
+                        olderQueue
+                        pinnedRow
+                    } else {
+                        ScanningCard()
+                    }
                 }
                 if !isPro { BannerAdView() }
             }
@@ -36,16 +51,25 @@ struct HomeView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    router.push(.settings)
+                    tabs.selection = .settings
                 } label: {
                     Label("settings.title", systemImage: "gearshape")
                 }
                 .accessibilityIdentifier("home.settings")
             }
         }
-        .task { library.refresh(session: session) }
+        .task {
+            session.excludedIDs = pins.ids
+            library.refresh(session: session)
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { library.refresh(session: session) }
+            if phase == .active {
+                session.excludedIDs = pins.ids
+                library.refresh(session: session)
+            }
+        }
+        .onChange(of: pins.ids) { _, ids in
+            session.excludedIDs = ids
         }
     }
 
@@ -61,7 +85,7 @@ struct HomeView: View {
     }
 
     private var olderShots: [CleanupAsset] {
-        let cutoff = Date.now.addingTimeInterval(-30 * 86_400)
+        let cutoff = Date.now.addingTimeInterval(-30 * 86400)
         return screenshots.filter { asset in
             guard let date = asset.creationDate else { return false }
             return date < cutoff
@@ -77,15 +101,29 @@ struct HomeView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("home.hero.badge", systemImage: "sparkles")
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(Palette.deckInk)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Brand.gold, in: .capsule)
+                if usage.weeksClear > 0 {
+                    Label("home.hero.weeksClear \(usage.weeksClear)", systemImage: "flame.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Palette.deckInk)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Brand.gold, in: .capsule)
+                        .accessibilityIdentifier("home.streak")
+                } else {
+                    Label("home.hero.badge", systemImage: "sparkles")
+                        .font(.caption.weight(.bold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(Palette.deckInk)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Brand.gold, in: .capsule)
+                }
                 Spacer(minLength: 8)
-                if usage.lastCleanupDate == nil {
+                if usage.weeksClear > 0 {
+                    Text("home.hero.week \(usage.weeksClear)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.82))
+                } else if usage.lastCleanupDate == nil {
                     Text("home.hero.firstRun")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.82))
@@ -201,6 +239,55 @@ struct HomeView: View {
         }
     }
 
+    /// Board frame 12: the vault row. Hidden until something is actually pinned.
+    @ViewBuilder
+    private var pinnedRow: some View {
+        let pinned = pinnedCount
+        if pinned > 0 {
+            Button {
+                tabs.selection = .pinned
+            } label: {
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: Metrics.tileRadius, style: .continuous)
+                        .fill(Palette.accentSoft)
+                        .frame(width: 40, height: 40)
+                        .overlay {
+                            Image(systemName: "pin.fill")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(Palette.blue)
+                        }
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("home.pinned.count \(pinned)")
+                            .font(.headline)
+                        Text("home.pinned.body")
+                            .font(.footnote)
+                            .foregroundStyle(Palette.secondaryText)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityHidden(true)
+                }
+                .padding(12)
+                .background(Palette.card, in: .rect(cornerRadius: Metrics.cardRadius))
+                .contentShape(.rect(cornerRadius: Metrics.cardRadius))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.pinned")
+        }
+    }
+
+    /// Pinned ids that still exist in a deck.
+    private var pinnedCount: Int {
+        var seen = Set<String>()
+        return DeckKind.allCases
+            .flatMap { session.assets($0) }
+            .filter { pins.isPinned($0.id) && seen.insert($0.id).inserted }
+            .count
+    }
+
     private func sectionHeader(_ title: LocalizedStringKey, detail: Text?, pro: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title).font(.title3.bold())
@@ -222,32 +309,6 @@ struct HomeView: View {
         }
     }
 
-    private func lastCleanupCard(_ last: UsageStore.LastCleanup) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
-                .foregroundStyle(Palette.success)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text("home.lastCleanup").font(.subheadline.weight(.semibold))
-                    if let date = last.date {
-                        Text(date, format: .dateTime.day().month(.abbreviated))
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.secondaryText)
-                    }
-                }
-                Text("home.lastCleanupBody \(String(localized: "noun.photos \(last.count)")) \(last.bytes.byteString)")
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryText)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.card, in: .rect(cornerRadius: Metrics.cardRadius))
-    }
-
     // MARK: States
 
     @ViewBuilder
@@ -258,8 +319,7 @@ struct HomeView: View {
                 symbol: "photo.on.rectangle.angled",
                 title: "home.needAccess",
                 body: "home.needAccessBody",
-                action: "onboarding.choose",
-                prominent: true
+                action: "onboarding.choose"
             ) {
                 Task { await library.requestAccess(session: session) }
             }
@@ -268,29 +328,87 @@ struct HomeView: View {
                 symbol: "lock.slash",
                 title: "home.denied.title",
                 body: "home.denied.body",
-                action: "home.openSettings",
-                prominent: true
+                action: "home.openSettings"
             ) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
         case .limited:
-            notice(
-                symbol: "photo.badge.plus",
-                title: "home.limited.title",
-                body: "home.limited.body \(library.itemCount)",
-                action: "home.manageAccess",
-                prominent: false
-            ) {
-                PhotoLibrary.presentLimitedPicker()
-            }
+            // The inbox carries a gold banner instead; nothing blocks the screen.
+            EmptyView()
         case .granted:
             EmptyView()
         }
     }
 
+    /// Board frame 08: compact gold banner above the partial inbox.
+    private var limitedBanner: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("home.limited.title")
+                    .font(.subheadline.weight(.bold))
+                Text("home.limited.body \(library.itemCount)")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+            Spacer(minLength: 8)
+            Button("home.manageAccess") { PhotoLibrary.presentLimitedPicker() }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Palette.deckInk)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 32)
+                .background(Brand.gold, in: .capsule)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.manageAccess")
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.gold.opacity(0.14), in: .rect(cornerRadius: Metrics.cardRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
+                .strokeBorder(Palette.gold.opacity(0.35), lineWidth: 1)
+        )
+    }
+
+    // MARK: Scanning
+
+    /// Board frame 11: what happened, Retry first, last summary preserved.
+    private var scanFailedCard: some View {
+        VStack(spacing: 14) {
+            RoundedRectangle(cornerRadius: Metrics.tileRadius, style: .continuous)
+                .fill(Palette.coral.opacity(0.12))
+                .frame(width: 56, height: 56)
+                .overlay {
+                    Image(systemName: "bolt.horizontal.circle")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Palette.coral)
+                }
+                .accessibilityHidden(true)
+            Text("scan.failed.title")
+                .font(.title3.bold())
+                .multilineTextAlignment(.center)
+            Text("scan.failed.body")
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                .multilineTextAlignment(.center)
+            Button {
+                library.retry(session: session)
+            } label: {
+                WideLabel("scan.retry")
+            }
+            .buttonStyle(.brand)
+            .accessibilityIdentifier("home.retry")
+            if let last = usage.lastCleanup {
+                Text("home.lastCleanupBody \(String(localized: "noun.photos \(last.count)")) \(last.bytes.byteString)")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+        }
+        .cardBackground()
+    }
+
     private func notice(
         symbol: String, title: LocalizedStringKey, body: LocalizedStringKey, action: LocalizedStringKey,
-        prominent: Bool, perform: @escaping () -> Void
+        perform: @escaping () -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             RoundedRectangle(cornerRadius: Metrics.tileRadius, style: .continuous)
@@ -304,14 +422,8 @@ struct HomeView: View {
                 .accessibilityHidden(true)
             Text(title).font(.title3.bold())
             Text(body).foregroundStyle(Palette.secondaryText)
-            if prominent {
-                Button(action: perform) { WideLabel(action) }
-                    .buttonStyle(.brand)
-            } else {
-                Button(action: perform) { WideLabel(action) }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-            }
+            Button(action: perform) { WideLabel(action) }
+                .buttonStyle(.brand)
         }
         .cardBackground()
     }
@@ -364,80 +476,5 @@ struct HomeView: View {
         .redacted(reason: .placeholder)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("home.loading")
-    }
-}
-
-/// One deck as an inbox row: gradient tile, count and size, share-of-inbox bar.
-private struct InboxDeckRow: View {
-    let kind: DeckKind
-    let largestDeckBytes: Int64
-    let action: () -> Void
-
-    @Environment(LibraryModel.self) private var library
-    @Environment(CleanupSession.self) private var session
-    @Environment(\.isPro) private var isPro
-
-    private var progress: Double { library.progress[kind] ?? 0 }
-    private var ready: Bool { library.isReady(kind) }
-    private var assets: [CleanupAsset] { session.assets(kind) }
-
-    private var fraction: Double {
-        ready ? Double(assets.totalBytes) / Double(largestDeckBytes) : progress
-    }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                DeckTile(kind: kind)
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(kind.titleKey).font(.headline)
-                        Spacer(minLength: 8)
-                        if ready {
-                            Text(assets.totalBytes.byteString)
-                                .font(.subheadline)
-                                .foregroundStyle(Palette.secondaryText)
-                                .monospacedDigit()
-                        } else if kind == .videos, !isPro {
-                            Label("home.pro", systemImage: "lock.fill")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(Palette.gold)
-                        }
-                    }
-                    HStack {
-                        subtitle
-                        Spacer(minLength: 0)
-                    }
-                    BrandProgressBar(fraction: fraction)
-                        .padding(.top, 2)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityHidden(true)
-            }
-            .padding(12)
-            .background(Palette.card, in: .rect(cornerRadius: Metrics.cardRadius))
-            .contentShape(.rect(cornerRadius: Metrics.cardRadius))
-        }
-        .buttonStyle(.plain)
-        .disabled(!ready)
-        .opacity(ready ? 1 : 0.75)
-        .accessibilityIdentifier("home.deck.\(kind.rawValue)")
-    }
-
-    @ViewBuilder
-    private var subtitle: some View {
-        Group {
-            if !library.access.canRead {
-                Text("home.needAccess")
-            } else if !ready {
-                Text("home.analyzing \(Int(progress * 100))")
-            } else {
-                Text(verbatim: assets.countLabel)
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(Palette.secondaryText)
     }
 }

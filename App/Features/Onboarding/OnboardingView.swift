@@ -11,10 +11,16 @@ struct OnboardingView: View {
     @Environment(LibraryModel.self) private var library
     @Environment(CleanupSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var page = 0
+    @State private var page = Self.initialPage
     @State private var isRequesting = false
 
     private static let lastPage = 4
+
+    /// Snapshot runs can start on any page (`-onboardingPage 3`); real first runs start at 0.
+    private static var initialPage: Int {
+        let raw = UserDefaults.standard.integer(forKey: "onboardingPage")
+        return min(max(raw, 0), lastPage)
+    }
 
     private var isWelcome: Bool { page == 0 }
     private var isPermission: Bool { page == Self.lastPage }
@@ -89,11 +95,13 @@ struct OnboardingView: View {
             Text(title)
                 .font(isWelcome ? .display(34, weight: .bold) : .system(size: 30, weight: .bold))
                 .foregroundStyle(isWelcome ? .white : .primary)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
             Text(bodyKey)
                 .font(.body)
                 .foregroundStyle(isWelcome ? .white.opacity(0.86) : Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
 
             if isPermission {
                 badges
@@ -297,9 +305,9 @@ private struct VaultArt: View {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(Color(hex: 0xE7ECFF))
             MiniCard(tint: Color(hex: 0x7B3FE4), angle: -7)
-                .offset(x: -46, y: -46)
+                .offset(x: -46, y: -28)
             MiniCard(tint: Color(hex: 0x14B8C6), angle: 6)
-                .offset(x: 44, y: -40)
+                .offset(x: 44, y: -24)
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(.white)
                 .frame(width: 156, height: 92)
