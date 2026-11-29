@@ -43,6 +43,8 @@ Replace the placeholder home copy before shipping, and keep the privacy policy a
 
 Flow: `feature/*` → PR into `develop` → `release/x.y.z` (version bump, CHANGELOG, notes) → PR into `main` (merge commit) → tag `x.y.z` on the merge commit → PR `main` into `develop`. Hotfix: `hotfix/x.y.z` from `main`, same ending. Merge commits only, conventional commits, tags never moved, one release/hotfix branch at a time, build numbers set by CI.
 
+Runbook (env → ASC record, pre-upload verify, TestFlight, prod submit, known failures): [`docs/release/testflight.md`](docs/release/testflight.md).
+
 ---
 
 ## License
