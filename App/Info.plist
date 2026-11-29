@@ -41,7 +41,7 @@
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Cho phép theo dõi để quảng cáo phù hợp hơn với bạn. Bạn vẫn dùng đầy đủ tính năng nếu từ chối.</string>
 	<key>PRIVACY_POLICY_URL</key>
-	<string>https://apps-site-six.vercel.app/apps/purgeswipe/privacy</string>
+	<string>https://iletai.dev/apps/purgeswipe/privacy</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
@@ -250,7 +250,7 @@
 	<key>SUPPORT_EMAIL</key>
 	<string>$(SUPPORT_EMAIL)</string>
 	<key>SUPPORT_URL</key>
-	<string>https://apps-site-six.vercel.app/apps/purgeswipe/support</string>
+	<string>https://iletai.dev/apps/purgeswipe/support</string>
 	<key>TERMS_OF_USE_URL</key>
 	<string>https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</string>
 	<key>UILaunchScreen</key>

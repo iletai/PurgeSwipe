@@ -20,4 +20,4 @@ Pro: xóa không giới hạn, mở toàn bộ nhóm ảnh giống và mờ, b�
 PurgeSwipe Pro có gói đăng ký tự động gia hạn theo tháng hoặc năm (gói năm dùng thử miễn phí 3 ngày) hoặc mua một lần trọn đời. Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc. Quản lý hoặc hủy trong cài đặt Apple ID.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://apps-site-six.vercel.app/apps/purgeswipe/privacy
+Privacy Policy: https://iletai.dev/apps/purgeswipe/privacy

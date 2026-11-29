@@ -81,8 +81,8 @@ targets:
         APP_ENV: $(APP_ENV)
         # In-app legal/support links (apps-site). Literal URLs here: xcconfig would cut them at "//".
         SUPPORT_EMAIL: $(SUPPORT_EMAIL)
-        PRIVACY_POLICY_URL: https://apps-site-six.vercel.app/apps/purgeswipe/privacy
-        SUPPORT_URL: https://apps-site-six.vercel.app/apps/purgeswipe/support
+        PRIVACY_POLICY_URL: https://iletai.dev/apps/purgeswipe/privacy
+        SUPPORT_URL: https://iletai.dev/apps/purgeswipe/support
         TERMS_OF_USE_URL: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
         NSHumanReadableCopyright: "© 2026 iletai"
         UISupportedInterfaceOrientations:

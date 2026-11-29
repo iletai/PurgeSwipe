@@ -14,6 +14,9 @@ struct PurgeSwipeApp: App {
         if ProcessInfo.processInfo.arguments.contains("-resetOnboarding") {
             UserDefaults.standard.removeObject(forKey: OnboardingView.completedKey)
         }
+        if ProcessInfo.processInfo.arguments.contains("-resetUsage") {
+            UsageStore.reset()
+        }
     }
 
     var body: some Scene {

@@ -51,4 +51,4 @@ Heavy builds and screenshots run on GitHub Actions, not locally.
 ## Release
 
 Git Flow: `feature/*` → `develop` → `release/x.y.z` → `main` + annotated tag `x.y.z` (no `v`, never moved); `hotfix/x.y.z` from `main`; merge commits only; back-merge `main` into `develop` after every release. Push `develop` → Dev, `release/*`/`hotfix/*` → Staging, tag → Prod (never auto-submits). Build numbers are CI's; never edit them. Trigger table: README. Lanes come from `iletai/ios-shared` (`--env dev|staging|prod`). Workflows: `ci.yml`, `deploy-{dev,staging,prod}.yml`.
-Release steps: skill `app-store-release`. Signing: skill `ios-cicd-signing`.
+Release steps: skill `app-store-release`. Signing: skill `ios-cicd-signing`. Repo runbook (env → ASC record, pre-upload verify, TestFlight, prod submit, known failures): `docs/release/testflight.md`.

@@ -9,6 +9,8 @@ actor AnalysisService {
     enum Event: Sendable {
         case progress(DeckKind, Double)
         case deck(DeckKind, [CleanupAsset])
+        /// The full similar sets behind the Similar deck, for the "pick the best" groups.
+        case similarGroups([SimilarGroup])
     }
 
     typealias Sink = @MainActor @Sendable (Event) -> Void
@@ -49,7 +51,11 @@ actor AnalysisService {
         var out: [CleanupAsset] = []
         for (index, asset) in assets.enumerated() {
             if Task.isCancelled { return }
-            out.append(CleanupAsset(id: asset.localIdentifier, byteCount: PhotoLibrary.fileSize(of: asset)))
+            out.append(CleanupAsset(
+                id: asset.localIdentifier,
+                byteCount: PhotoLibrary.fileSize(of: asset),
+                creationDate: asset.creationDate
+            ))
             if index % 25 == 0 { await emit(.progress(.screenshots, Double(index) / Double(assets.count))) }
         }
         await emit(.deck(.screenshots, out))
@@ -61,7 +67,11 @@ actor AnalysisService {
         for (index, asset) in assets.enumerated() {
             if Task.isCancelled { return }
             all.append(CleanupAsset(
-                id: asset.localIdentifier, byteCount: PhotoLibrary.fileSize(of: asset), isVideo: true, duration: asset.duration
+                id: asset.localIdentifier,
+                byteCount: PhotoLibrary.fileSize(of: asset),
+                isVideo: true,
+                duration: asset.duration,
+                creationDate: asset.creationDate
             ))
             if index % 25 == 0 { await emit(.progress(.videos, Double(index) / Double(assets.count))) }
         }
@@ -84,10 +94,12 @@ actor AnalysisService {
             }
         }
         let blurry = Self.blurryDeck(samples)
-        let similar = Self.similarDeck(samples)
+        let groups = Self.similarGroups(samples)
+        let similar = groups.flatMap(\.rejects)
         Log.photos.info("scan: \(assets.count) photos, \(samples.count) readable, \(blurry.count) blurry, \(similar.count) similar")
         await emit(.deck(.blurry, blurry))
         await emit(.deck(.similar, similar))
+        await emit(.similarGroups(groups))
     }
 
     private static func blurryDeck(_ samples: [Sample]) -> [CleanupAsset] {
@@ -98,21 +110,24 @@ actor AnalysisService {
         }
     }
 
-    /// Per similar set the sharpest, largest shot is auto-kept; the rest become the swipe queue.
-    private static func similarDeck(_ samples: [Sample]) -> [CleanupAsset] {
+    /// Similar sets with their keeper. Sharpest, then largest, wins; the rest are the swipe queue.
+    private static func similarGroups(_ samples: [Sample]) -> [SimilarGroup] {
         let runs = SimilarGrouping.runs(count: samples.count) { first, second in
             let (a, b) = (samples[first], samples[second])
             guard abs(a.date.timeIntervalSince(b.date)) < similarWindow, let pa = a.print, let pb = b.print else { return false }
             var distance: Float = .greatestFiniteMagnitude
             return (try? pa.computeDistance(&distance, to: pb)) != nil && distance < similarDistance
         }
-        return runs.enumerated().flatMap { group, run -> [CleanupAsset] in
-            let best = run.max { (samples[$0].sharpness, samples[$0].pixels) < (samples[$1].sharpness, samples[$1].pixels) }
-            return run.filter { $0 != best }.map { index in
+        return runs.enumerated().compactMap { group, run in
+            guard let best = run.max(by: {
+                (samples[$0].sharpness, samples[$0].pixels) < (samples[$1].sharpness, samples[$1].pixels)
+            }) else { return nil }
+            let assets = run.map { index -> CleanupAsset in
                 var asset = samples[index].asset
                 asset.group = group
                 return asset
             }
+            return SimilarGroup(id: group, assets: assets, bestID: samples[best].asset.id)
         }
     }
 
@@ -136,7 +151,11 @@ actor AnalysisService {
         #endif
         try? VNImageRequestHandler(cgImage: cgImage).perform([request])
         return Sample(
-            asset: CleanupAsset(id: asset.localIdentifier, byteCount: PhotoLibrary.fileSize(of: asset)),
+            asset: CleanupAsset(
+                id: asset.localIdentifier,
+                byteCount: PhotoLibrary.fileSize(of: asset),
+                creationDate: asset.creationDate
+            ),
             date: asset.creationDate ?? .distantPast,
             sharpness: sharpness,
             pixels: asset.pixelWidth * asset.pixelHeight,

@@ -20,4 +20,4 @@ Pro: unlimited deletions, all similar and blurry groups, large videos deck, no a
 PurgeSwipe Pro is available as a monthly or yearly auto-renewing subscription (the yearly plan includes a 3-day free trial) or a one-time lifetime purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel in your Apple ID settings.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://apps-site-six.vercel.app/apps/purgeswipe/privacy
+Privacy Policy: https://iletai.dev/apps/purgeswipe/privacy
