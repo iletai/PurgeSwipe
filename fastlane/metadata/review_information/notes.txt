@@ -1,5 +1,30 @@
-PurgeSwipe works entirely on-device. No account or login is needed.
-1. On first launch, grant Photos access (full or limited). Pick a deck on Home (Screenshots, Similar, Blurry, Large videos).
-2. Swipe left to mark a photo for deletion, right to keep. Open the review screen and tap "Delete". Deletion uses the standard iOS system confirmation; items go to Recently Deleted.
-3. Pro (paywall appears when a locked deck is tapped or the free daily cap is reached): sandbox purchase of the yearly/monthly subscription or the lifetime product. Restore Purchases is on the paywall and in Settings.
-Ads: banner ads (Google AdMob) appear on Home and Review for free users; the ATT prompt appears after onboarding.
+PurgeSwipe is an on-device photo cleaner for iPhone owners whose storage is full: finding which photos
+to delete by hand is slow, and a swipe deck turns that cleanup into a two-minute review that ends in one
+standard iOS deletion. Target audience: anyone with a full camera roll, no technical skill required.
+
+No account, no login, no demo credentials. Everything runs on-device.
+
+How to set up and reach the main features:
+1. Launch the app, finish onboarding, grant Photos access (full or limited; limited access is supported
+   and the app then works on the selected photos only).
+2. Home lists the decks: Screenshots, Similar shots, Blurry photos, Large videos, plus the pinned vault
+   and the weekly streak card. Tap a deck.
+3. Swipe left to mark a photo for deletion, right to keep. "Pick the best" groups near-duplicate shots so
+   you keep one. Pinned photos are excluded from deletion.
+4. Open Review, tap Delete, confirm in the iOS system dialog; items move to Recently Deleted.
+5. Free tier: banner ads on Home and Review plus a daily deck cap after the first cleanup. Pro removes
+   both.
+6. Paywall: opens from a locked deck or when the cap is reached. Yearly and monthly auto-renewable
+   subscriptions and a lifetime non-consumable. Restore Purchases is on the paywall and in Settings;
+   Terms (Apple standard EULA) and the Privacy Policy are linked on the paywall.
+7. The ATT prompt appears after onboarding (required by the ad SDK).
+
+External services, tools and platforms:
+- Google Mobile Ads (AdMob): banner ads; the ad SDK's data collection is disclosed in App Privacy.
+- microCMS: an HTTPS GET for the optional "new version available" check; no user data is sent.
+- StoreKit / App Store: purchases and restore. No analytics, no account backend, no photo upload.
+
+Regional differences: none. Every feature and product is available in all storefronts, localized in
+Vietnamese and English.
+
+Regulated industry / protected third-party material: none. Photos never leave the device.
