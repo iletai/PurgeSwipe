@@ -40,8 +40,26 @@ struct CleanupAsset: Identifiable, Hashable, Sendable {
     /// Whole days since the shot was taken, for the age stamp. nil when PhotoKit has no date.
     var ageDays: Int? {
         guard let creationDate else { return nil }
-        return max(0, Int(Date.now.timeIntervalSince(creationDate) / 86_400))
+        return max(0, Int(Date.now.timeIntervalSince(creationDate) / 86400))
     }
+}
+
+/// One near-duplicate set: every shot the analysis compared, plus the keeper it picked.
+struct SimilarGroup: Identifiable, Hashable, Sendable {
+    /// Index inside the analysis run; doubles as the free-tier group key.
+    let id: Int
+    let assets: [CleanupAsset]
+    let bestID: String
+
+    var best: CleanupAsset? { assets.first { $0.id == bestID } }
+    var rejects: [CleanupAsset] { assets.filter { $0.id != bestID } }
+    /// Keeper first, so the gold card is always on screen even in a large set.
+    var orderedAssets: [CleanupAsset] {
+        guard let best else { return assets }
+        return [best] + rejects
+    }
+
+    var totalBytes: Int64 { assets.totalBytes }
 }
 
 enum Decision: Sendable {

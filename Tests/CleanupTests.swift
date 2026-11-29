@@ -149,3 +149,56 @@ struct AnalysisMathTests {
         #expect(SimilarGrouping.runs(count: 0) { _, _ in true }.isEmpty)
     }
 }
+
+@MainActor
+struct SimilarGroupTests {
+    private func asset(_ id: String, bytes: Int64 = 1_000) -> CleanupAsset {
+        CleanupAsset(id: id, byteCount: bytes)
+    }
+
+    @Test func keepBestMarksTheDuplicatesAndLeavesTheSwipeQueue() throws {
+        let session = CleanupSession()
+        let keeper = asset("a", bytes: 3_000)
+        let first = asset("b", bytes: 2_000)
+        let second = asset("c", bytes: 1_000)
+        session.setDeck(.similar, [first, second])
+        session.setSimilarGroups([SimilarGroup(id: 0, assets: [keeper, first, second], bestID: keeper.id)])
+
+        let group = try #require(session.currentGroup)
+        #expect(group.best?.id == keeper.id)
+        #expect(group.rejects.map(\.id) == ["b", "c"])
+        #expect(group.totalBytes == 6_000)
+
+        session.keepBest(in: group)
+        #expect(session.marked.map(\.id) == ["b", "c"])
+        #expect(session.assets(.similar).isEmpty)
+        #expect(session.currentGroup == nil)
+        #expect(session.groupPosition == 1)
+    }
+
+    @Test func skipMovesOnWithoutDeciding() {
+        let session = CleanupSession()
+        let group = SimilarGroup(id: 0, assets: [asset("a"), asset("b")], bestID: "a")
+        session.setSimilarGroups([group, SimilarGroup(id: 1, assets: [asset("c"), asset("d")], bestID: "c")])
+        session.skipGroup()
+        #expect(session.marked.isEmpty)
+        #expect(session.currentGroup?.id == 1)
+        session.skipGroup()
+        #expect(session.currentGroup == nil)
+        // Skipping past the end does not run off the array.
+        session.skipGroup()
+        #expect(session.groupPosition == 2)
+    }
+
+    @Test func deletingADuplicateDropsItsGroup() {
+        let session = CleanupSession()
+        session.setDeck(.similar, [asset("b")])
+        session.setSimilarGroups([SimilarGroup(id: 0, assets: [asset("a"), asset("b")], bestID: "a")])
+        session.keepBest(in: session.similarGroups[0])
+        #expect(session.marked.count == 1)
+        session.removeDeleted(["b"])
+        #expect(session.marked.isEmpty)
+        #expect(session.similarGroups.isEmpty)
+        #expect(session.currentGroup == nil)
+    }
+}

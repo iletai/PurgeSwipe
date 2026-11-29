@@ -40,6 +40,11 @@ final class UsageStore {
         state = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(State.self, from: $0) } ?? State()
     }
 
+    /// UI tests start with a clean daily allowance.
+    static func reset(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+    }
+
     var lastCleanup: LastCleanup? { state.last }
     var lastCleanupDate: Date? { state.last?.date }
 

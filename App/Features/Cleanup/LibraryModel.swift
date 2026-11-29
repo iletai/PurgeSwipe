@@ -85,6 +85,8 @@ final class LibraryModel {
                     case let .deck(kind, assets):
                         session.setDeck(kind, assets)
                         self?.progress[kind] = 1
+                    case let .similarGroups(groups):
+                        session.setSimilarGroups(groups)
                     }
                 }
                 guard !Task.isCancelled else { return }

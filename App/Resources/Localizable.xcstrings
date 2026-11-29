@@ -535,23 +535,6 @@
         }
       }
     },
-    "deck.similarHeader": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Similar set · best shot kept"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ ảnh tương tự · giữ ảnh đẹp nhất"
-          }
-        }
-      }
-    },
     "deck.toDelete %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -3203,6 +3186,261 @@
           "stringUnit": {
             "state": "translated",
             "value": "T%lld"
+          }
+        }
+      }
+    },
+    "groups.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the best"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tấm đẹp nhất"
+          }
+        }
+      }
+    },
+    "groups.counter %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group %1$lld of %2$lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "groups.subtitle %lld %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld near-duplicates · %2$@ across %3$lld groups. Keep one, the rest go to review."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld ảnh gần giống · %2$@ trong %3$lld nhóm. Giữ một tấm, phần còn lại vào duyệt."
+          }
+        }
+      }
+    },
+    "groups.best": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đẹp nhất"
+          }
+        }
+      }
+    },
+    "groups.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá"
+          }
+        }
+      }
+    },
+    "groups.why.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why this one"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vì sao chọn tấm này"
+          }
+        }
+      }
+    },
+    "groups.why.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharpest · highest resolution"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nét nhất · độ phân giải cao nhất"
+          }
+        }
+      }
+    },
+    "groups.why.body %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the best, delete %lld — they land in the same review batch, so nothing deletes yet."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ tấm đẹp nhất, xoá %lld — tất cả vào cùng đợt duyệt, chưa có gì bị xoá."
+          }
+        }
+      }
+    },
+    "groups.keepBest %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep best · delete %lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ tấm đẹp · xoá %lld"
+          }
+        }
+      }
+    },
+    "groups.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip this group"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua nhóm này"
+          }
+        }
+      }
+    },
+    "groups.freeLimit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free plan: 2 groups a day"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói miễn phí: 2 nhóm mỗi ngày"
+          }
+        }
+      }
+    },
+    "groups.done.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All groups reviewed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xem hết các nhóm"
+          }
+        }
+      }
+    },
+    "groups.done.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every near-duplicate set has a keeper. Marked shots are waiting in review."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi nhóm đã có tấm giữ lại. Ảnh đã đánh dấu đang chờ trong mục duyệt."
+          }
+        }
+      }
+    },
+    "groups.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No near-duplicates"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có ảnh gần giống"
+          }
+        }
+      }
+    },
+    "groups.emptyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing looked like a duplicate of anything else in this scan."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần quét này không thấy ảnh nào trùng nhau."
           }
         }
       }

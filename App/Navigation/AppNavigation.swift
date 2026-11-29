@@ -6,6 +6,8 @@ import SwiftUI
 enum AppRoute: Hashable, Sendable {
     case settings
     case deck(DeckKind)
+    /// "Pick the best" over the near-duplicate sets (board frame 21).
+    case similarGroups
     case review
 }
 
@@ -69,6 +71,7 @@ struct AppRouteView: View {
         switch route {
         case .settings: SettingsView()
         case .deck(let kind): DeckView(kind: kind)
+        case .similarGroups: SimilarGroupsView()
         case .review: ReviewView()
         }
     }

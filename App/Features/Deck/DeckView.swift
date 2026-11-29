@@ -305,7 +305,13 @@ struct DeckView: View {
             }
             BrandProgressBar(fraction: progress, height: 3)
                 .opacity(assets.isEmpty ? 0 : 1)
-            if kind == .similar { pill(Text("deck.similarHeader")) }
+            if kind == .similar, !session.similarGroups.isEmpty {
+                Button { router.push(.similarGroups) } label: {
+                    pill(Text("groups.title"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("deck.pickBest")
+            }
         }
         .foregroundStyle(.white)
         .padding(.bottom, 20)
