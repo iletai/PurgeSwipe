@@ -1,1 +1,1 @@
-First release.
+PurgeSwipe now speaks Spanish, German, Japanese, French and Brazilian Portuguese. Photo cards fit better on large iPhones.
