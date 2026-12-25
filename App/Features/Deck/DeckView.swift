@@ -12,7 +12,7 @@ struct DeckView: View {
     @Environment(\.isPro) private var isPro
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var dragX: CGFloat = 0
+    @State private var dragX: CGFloat = DemoLibrary.drag
     @State private var flyOut: Decision?
     @State private var showEnd = false
     @State private var keepCount = 0

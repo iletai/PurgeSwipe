@@ -28,6 +28,10 @@ struct PhotoView: View {
             .task(id: id) {
                 image = nil
                 failed = false
+                if let demo = DemoLibrary.image(id) {
+                    image = demo
+                    return
+                }
                 image = await PhotoLibrary.image(id: id, targetSize: targetSize)
                 failed = image == nil
             }

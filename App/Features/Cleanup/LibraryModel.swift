@@ -51,6 +51,10 @@ final class LibraryModel {
 
     /// Re-reads authorization and restarts the scan when access or the item count changed.
     func refresh(session: CleanupSession) {
+        if DemoLibrary.isOn {
+            showDemo(session: session)
+            return
+        }
         access = Access(PhotoLibrary.authorizationStatus)
         guard access.canRead else {
             cancel()
@@ -94,6 +98,19 @@ final class LibraryModel {
                 scanState = progress.values.contains { $0 >= 1 } ? .done : .failed
             }
         ]
+    }
+
+    private func showDemo(session: CleanupSession) {
+        guard scanState != .done else { return }
+        access = .granted
+        itemCount = DemoLibrary.count
+        for kind in DeckKind.allCases {
+            session.setDeck(kind, DemoLibrary.assets(kind))
+            progress[kind] = 1
+        }
+        session.setSimilarGroups(DemoLibrary.groups)
+        scanState = .done
+        isLoading = false
     }
 
     /// Failure recovery: drop the cache and run the scan again.
