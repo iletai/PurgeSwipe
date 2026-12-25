@@ -35,7 +35,7 @@ enum DemoLibrary {
         /// `-demoScreen home|deck|videos|groups|review|paywall`
         static let screen = UserDefaults.standard.string(forKey: "demoScreen") ?? ""
         /// The deck picture shows a card on its way out.
-        static var drag: CGFloat { isOn && screen == "deck" ? -118 : 0 }
+        static var drag: CGFloat { isOn && screen == "deck" ? -84 : 0 }
 
         static func assets(_ kind: DeckKind) -> [CleanupAsset] {
             items.filter { $0.deck == kind.rawValue && !($0.best ?? false) }.map(\.asset)
