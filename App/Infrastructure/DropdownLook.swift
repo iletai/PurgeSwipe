@@ -20,7 +20,7 @@ struct DropdownPill: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            Text(text).font(.subheadline.weight(.semibold)).multilineTextAlignment(.trailing)
+            Text(text).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
             Image(systemName: "chevron.down").font(.caption2.weight(.heavy)).rotationEffect(.degrees(isOpen ? 180 : 0))
         }
         .foregroundStyle(Palette.blue)
@@ -29,6 +29,8 @@ struct DropdownPill: View {
         .overlay { Capsule().strokeBorder(Brand.hero, lineWidth: isOpen ? 2 : 0) }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+        // One word never breaks in two; the open panel shows it at full size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
