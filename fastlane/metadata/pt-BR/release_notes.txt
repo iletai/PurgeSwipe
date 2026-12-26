@@ -1,1 +1,2 @@
 O PurgeSwipe agora está em português.
+Agora você pode escolher o idioma do app em Ajustes.
