@@ -71,13 +71,13 @@ extension [CleanupAsset] {
 
     /// "18 photos", "3 videos" or "21 items" for a mixed selection.
     var countLabel: String {
-        if !isEmpty, allSatisfy(\.isVideo) { return String(localized: "noun.videos \(count)") }
-        if contains(where: \.isVideo) { return String(localized: "noun.items \(count)") }
-        return String(localized: "noun.photos \(count)")
+        if !isEmpty, allSatisfy(\.isVideo) { return AppLanguage.text("noun.videos \(count)") }
+        if contains(where: \.isVideo) { return AppLanguage.text("noun.items \(count)") }
+        return AppLanguage.text("noun.photos \(count)")
     }
 }
 
 extension Int64 {
     /// Localized "486 MB" style size.
-    var byteString: String { formatted(.byteCount(style: .file, spellsOutZero: false)) }
+    var byteString: String { formatted(.byteCount(style: .file, spellsOutZero: false).locale(AppLanguage.locale)) }
 }

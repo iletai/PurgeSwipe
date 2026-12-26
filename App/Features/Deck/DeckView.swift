@@ -12,7 +12,7 @@ struct DeckView: View {
     @Environment(\.isPro) private var isPro
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var dragX: CGFloat = 0
+    @State private var dragX: CGFloat = DemoLibrary.drag
     @State private var flyOut: Decision?
     @State private var showEnd = false
     @State private var keepCount = 0
@@ -29,21 +29,23 @@ struct DeckView: View {
     private var currentLocked: Bool { isLocked(index) }
     private var currentPinned: Bool { current.map { pins.isPinned($0.id) } ?? false }
 
+    private var showsPickBest: Bool { kind == .similar && !session.similarGroups.isEmpty }
+
     private var progress: Double {
         assets.isEmpty ? 0 : Double(min(index, assets.count)) / Double(assets.count)
     }
 
     var body: some View {
         ZStack {
-            Brand.deck
+            Brand.deck.ignoresSafeArea()
             stage
         }
-        .ignoresSafeArea()
         .overlay(alignment: .top) { topBar }
         .overlay(alignment: .bottom) { bottomBar }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .preferredColorScheme(.dark)
+        .environment(\.colorScheme, .dark)
         .sensoryFeedback(.success, trigger: keepCount)
         .sensoryFeedback(.impact(weight: .medium), trigger: deleteCount)
         .sensoryFeedback(.impact(weight: .light), trigger: undoCount)
@@ -79,8 +81,9 @@ struct DeckView: View {
                     topCard(current)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 96)
-                .padding(.bottom, 168)
+                // Clear of the bars above and below on every iPhone: the stage starts at the safe area, like they do.
+                .padding(.top, showsPickBest ? 110 : 68)
+                .padding(.bottom, 158)
             }
         } else {
             messageCard(symbol: "checkmark", title: "deck.end.title", body: nil) { EmptyView() }
@@ -305,7 +308,7 @@ struct DeckView: View {
             }
             BrandProgressBar(fraction: progress, height: 3)
                 .opacity(assets.isEmpty ? 0 : 1)
-            if kind == .similar, !session.similarGroups.isEmpty {
+            if showsPickBest {
                 Button { router.push(.similarGroups) } label: {
                     pill(Text("groups.title"))
                 }

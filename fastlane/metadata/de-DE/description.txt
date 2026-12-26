@@ -1,0 +1,23 @@
+Speicher voll? Räume deine Mediathek in wenigen Minuten auf, mit einem Wisch.
+
+PurgeSwipe macht aus dem Aufräumen ein schnelles Kartenspiel. Wähle einen Stapel, wische nach links zum Löschen und nach rechts zum Behalten. Am Ende bestätigst du einmal das Löschen und siehst, wie viel Platz frei geworden ist.
+
+STAPEL
+• Screenshots: alle auf einem Stapel
+• Ähnliche Fotos: fast gleiche Bilder in Gruppen, das beste ist schon ausgewählt
+• Unscharfe Fotos: für dich gefunden
+• Große Videos: die größten Platzfresser zuerst (Pro)
+
+PRIVAT VON ANFANG AN
+• Alles wird auf deinem iPhone analysiert
+• Kein Konto, kein Cloud-Upload, keine Nutzungsanalyse
+• Gelöschtes landet in „Zuletzt gelöscht“ und lässt sich noch zurückholen
+
+GRATIS UND PRO
+Gratis: unbegrenzt wischen, erstes Aufräumen ohne Limit, danach bis zu 25 Löschungen am Tag, mit Werbebannern.
+Pro: unbegrenzt löschen, alle ähnlichen und unscharfen Gruppen, große Videos, keine Werbung.
+
+PurgeSwipe Pro gibt es als monatliches oder jährliches Abo mit automatischer Verlängerung (jährlich mit 3 Tagen gratis) oder als einmaligen Kauf. Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ablauf gekündigt werden. Verwalten und kündigen kannst du in den Einstellungen deines Apple Accounts.
+
+Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Datenschutz: https://iletai.dev/apps/purgeswipe/privacy

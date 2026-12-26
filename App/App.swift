@@ -22,7 +22,7 @@ struct PurgeSwipeApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(\.isPro, hasSubscription || hasLifetime)
+                .environment(\.isPro, hasSubscription || hasLifetime || DemoLibrary.isOn)
                 .subscriptionStatusTask(for: Store.groupID) { state in
                     guard case .success(let statuses) = state else { return }
                     hasSubscription = statuses.contains { $0.state == .subscribed || $0.state == .inGracePeriod }

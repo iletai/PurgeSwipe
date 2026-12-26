@@ -1,0 +1,23 @@
+Stockage plein ? Triez votre photothèque en quelques minutes, d’un simple geste.
+
+PurgeSwipe transforme le tri en jeu de cartes rapide. Choisissez une pile, balayez à gauche pour supprimer, à droite pour garder. À la fin, confirmez une seule suppression et voyez combien d’espace vous avez libéré.
+
+LES PILES
+• Captures d’écran : toutes réunies
+• Photos similaires : les quasi-doublons regroupés, la meilleure déjà choisie
+• Photos floues : repérées pour vous
+• Vidéos volumineuses : les plus lourdes d’abord (Pro)
+
+PRIVÉ PAR CONCEPTION
+• Tout est analysé sur votre iPhone
+• Sans compte, sans envoi dans le cloud, sans mesure d’audience
+• Les éléments supprimés vont dans Supprimés récemment : vous pouvez encore les récupérer
+
+GRATUIT ET PRO
+Gratuit : balayage illimité, premier tri sans limite, puis jusqu’à 25 suppressions par jour, avec des bannières publicitaires.
+Pro : suppressions illimitées, tous les groupes de photos similaires et floues, vidéos volumineuses, sans pub.
+
+PurgeSwipe Pro est proposé en abonnement mensuel ou annuel à renouvellement automatique (l’annuel comprend 3 jours d’essai gratuit) ou en achat unique à vie. Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période. Gérez-les ou résiliez-les dans les réglages de votre compte Apple.
+
+Conditions d’utilisation (CLUF): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Politique de confidentialité: https://iletai.dev/apps/purgeswipe/privacy

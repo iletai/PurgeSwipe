@@ -165,7 +165,7 @@ struct ReviewView: View {
             try await PhotoLibrary.delete(ids: items.map(\.id))
             usage.recordDeletion(count: items.count, bytes: items.totalBytes, isPro: isPro)
             session.removeDeleted(Set(items.map(\.id)))
-            phase = .success(summary: String(localized: "review.movedTitle \(items.countLabel) \(items.totalBytes.byteString)"))
+            phase = .success(summary: AppLanguage.text("review.movedTitle \(items.countLabel) \(items.totalBytes.byteString)"))
         } catch {
             // A cancelled system dialog keeps the selection; so does any other failure.
             phase = PhotoLibrary.wasCancelled(error) ? .cancelled : .failed
