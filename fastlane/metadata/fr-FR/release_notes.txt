@@ -1,0 +1,2 @@
+PurgeSwipe est maintenant en français.
+Vous pouvez maintenant choisir la langue de l’app dans Réglages.

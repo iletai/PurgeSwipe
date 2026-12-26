@@ -15,6 +15,36 @@
             "state" : "translated",
             "value" : "PurgeSwipe đọc thư viện ảnh ngay trên iPhone này để tìm ảnh chụp màn hình, ảnh tương tự và ảnh mờ. Không có gì được tải lên. Bạn cũng có thể chỉ cho phép một số ảnh đã chọn."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurgeSwipe lee tu fototeca en este iPhone para encontrar capturas, fotos parecidas y borrosas. No se sube nada. También puedes dar acceso solo a algunas fotos."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurgeSwipe liest deine Mediathek auf diesem iPhone, um Screenshots, ähnliche und unscharfe Fotos zu finden. Es wird nichts hochgeladen. Du kannst auch nur ausgewählte Fotos freigeben."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショット、似た写真、ぼやけた写真を探すために、このiPhoneの中で写真ライブラリを読み取ります。アップロードはしません。一部の写真だけを許可することもできます。"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurgeSwipe lit votre photothèque sur cet iPhone pour trouver les captures, les photos similaires et floues. Rien n’est envoyé. Vous pouvez aussi n’autoriser que certaines photos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PurgeSwipe lê sua fototeca neste iPhone para achar capturas, fotos parecidas e desfocadas. Nada é enviado. Você também pode liberar só algumas fotos."
+          }
         }
       }
     },
@@ -31,6 +61,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cho phép theo dõi để quảng cáo phù hợp hơn với bạn. Bạn vẫn dùng đầy đủ tính năng nếu từ chối."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite el rastreo para que los anuncios sean más relevantes. Si no lo permites, la app conserva todas sus funciones."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Tracking, damit die Werbung besser zu dir passt. Auch ohne kannst du alle Funktionen nutzen."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可すると、より関連性の高い広告が表示されます。許可しなくても、すべての機能を使えます。"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez le suivi pour des publicités plus pertinentes. Toutes les fonctions restent disponibles si vous refusez."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o rastreamento para ver anúncios mais relevantes. Todas as funções continuam disponíveis se você recusar."
           }
         }
       }

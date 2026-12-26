@@ -1,0 +1,326 @@
+[
+{
+"file": "shot-01-boarding.jpg",
+"deck": "screenshots",
+"kb": 1900,
+"days": 3
+},
+{
+"file": "shot-02-receipt.jpg",
+"deck": "screenshots",
+"kb": 2631,
+"days": 5
+},
+{
+"file": "shot-03-map.jpg",
+"deck": "screenshots",
+"kb": 3362,
+"days": 2
+},
+{
+"file": "shot-04-music.jpg",
+"deck": "screenshots",
+"kb": 4093,
+"days": 6
+},
+{
+"file": "shot-05-recipe.jpg",
+"deck": "screenshots",
+"kb": 2524,
+"days": 4
+},
+{
+"file": "shot-06-chat.jpg",
+"deck": "screenshots",
+"kb": 3255,
+"days": 3
+},
+{
+"file": "shot-07-parcel.jpg",
+"deck": "screenshots",
+"kb": 3986,
+"days": 5
+},
+{
+"file": "shot-08-weather.jpg",
+"deck": "screenshots",
+"kb": 2417,
+"days": 2
+},
+{
+"file": "shot-09-wifi.jpg",
+"deck": "screenshots",
+"kb": 3148,
+"days": 6
+},
+{
+"file": "shot-10-shop.jpg",
+"deck": "screenshots",
+"kb": 3879,
+"days": 117
+},
+{
+"file": "shot-11-calendar.jpg",
+"deck": "screenshots",
+"kb": 2310,
+"days": 126
+},
+{
+"file": "shot-12-chart.jpg",
+"deck": "screenshots",
+"kb": 3041,
+"days": 135
+},
+{
+"file": "shot-13-timer.jpg",
+"deck": "screenshots",
+"kb": 3772,
+"days": 144
+},
+{
+"file": "photo-dog-1.jpg",
+"deck": "similar",
+"group": 0,
+"best": true,
+"kb": 2900,
+"days": 9
+},
+{
+"file": "photo-dog-2.jpg",
+"deck": "similar",
+"group": 0,
+"best": false,
+"kb": 3417,
+"days": 9
+},
+{
+"file": "photo-dog-3.jpg",
+"deck": "similar",
+"group": 0,
+"best": false,
+"kb": 3934,
+"days": 9
+},
+{
+"file": "photo-dog-4.jpg",
+"deck": "similar",
+"group": 0,
+"best": false,
+"kb": 4451,
+"days": 9
+},
+{
+"file": "photo-dog-5.jpg",
+"deck": "similar",
+"group": 0,
+"best": false,
+"kb": 3268,
+"days": 9
+},
+{
+"file": "photo-dog-6.jpg",
+"deck": "similar",
+"group": 0,
+"best": false,
+"kb": 3785,
+"days": 9
+},
+{
+"file": "photo-beach-1.jpg",
+"deck": "similar",
+"group": 1,
+"best": true,
+"kb": 2900,
+"days": 20
+},
+{
+"file": "photo-beach-2.jpg",
+"deck": "similar",
+"group": 1,
+"best": false,
+"kb": 3417,
+"days": 20
+},
+{
+"file": "photo-beach-3.jpg",
+"deck": "similar",
+"group": 1,
+"best": false,
+"kb": 3934,
+"days": 20
+},
+{
+"file": "photo-beach-4.jpg",
+"deck": "similar",
+"group": 1,
+"best": false,
+"kb": 4451,
+"days": 20
+},
+{
+"file": "photo-beach-5.jpg",
+"deck": "similar",
+"group": 1,
+"best": false,
+"kb": 3268,
+"days": 20
+},
+{
+"file": "photo-coffee-1.jpg",
+"deck": "similar",
+"group": 2,
+"best": true,
+"kb": 2900,
+"days": 31
+},
+{
+"file": "photo-coffee-2.jpg",
+"deck": "similar",
+"group": 2,
+"best": false,
+"kb": 3417,
+"days": 31
+},
+{
+"file": "photo-coffee-3.jpg",
+"deck": "similar",
+"group": 2,
+"best": false,
+"kb": 3934,
+"days": 31
+},
+{
+"file": "photo-coffee-4.jpg",
+"deck": "similar",
+"group": 2,
+"best": false,
+"kb": 4451,
+"days": 31
+},
+{
+"file": "photo-cake-1.jpg",
+"deck": "similar",
+"group": 3,
+"best": true,
+"kb": 2900,
+"days": 42
+},
+{
+"file": "photo-cake-2.jpg",
+"deck": "similar",
+"group": 3,
+"best": false,
+"kb": 3417,
+"days": 42
+},
+{
+"file": "photo-cake-3.jpg",
+"deck": "similar",
+"group": 3,
+"best": false,
+"kb": 3934,
+"days": 42
+},
+{
+"file": "photo-cake-4.jpg",
+"deck": "similar",
+"group": 3,
+"best": false,
+"kb": 4451,
+"days": 42
+},
+{
+"file": "photo-city-1.jpg",
+"deck": "similar",
+"group": 4,
+"best": true,
+"kb": 2900,
+"days": 53
+},
+{
+"file": "photo-city-2.jpg",
+"deck": "similar",
+"group": 4,
+"best": false,
+"kb": 3417,
+"days": 53
+},
+{
+"file": "photo-city-3.jpg",
+"deck": "similar",
+"group": 4,
+"best": false,
+"kb": 3934,
+"days": 53
+},
+{
+"file": "blur-1.jpg",
+"deck": "blurry",
+"group": 0,
+"kb": 2100,
+"days": 14
+},
+{
+"file": "blur-2.jpg",
+"deck": "blurry",
+"group": 0,
+"kb": 2477,
+"days": 20
+},
+{
+"file": "blur-3.jpg",
+"deck": "blurry",
+"group": 0,
+"kb": 2854,
+"days": 26
+},
+{
+"file": "blur-4.jpg",
+"deck": "blurry",
+"group": 0,
+"kb": 3231,
+"days": 32
+},
+{
+"file": "blur-5.jpg",
+"deck": "blurry",
+"group": 1,
+"kb": 2108,
+"days": 38
+},
+{
+"file": "blur-6.jpg",
+"deck": "blurry",
+"group": 1,
+"kb": 2485,
+"days": 44
+},
+{
+"file": "video-1.jpg",
+"deck": "videos",
+"seconds": 94,
+"kb": 686200,
+"days": 20
+},
+{
+"file": "video-2.jpg",
+"deck": "videos",
+"seconds": 48,
+"kb": 350400,
+"days": 37
+},
+{
+"file": "video-3.jpg",
+"deck": "videos",
+"seconds": 27,
+"kb": 197100,
+"days": 54
+},
+{
+"file": "video-4.jpg",
+"deck": "videos",
+"seconds": 136,
+"kb": 992800,
+"days": 71
+}
+]

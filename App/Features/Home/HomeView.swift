@@ -132,7 +132,7 @@ struct HomeView: View {
 
             if screenshotsReady {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(newShots.count.formatted())
+                    Text(newShots.count.formatted(.number.locale(AppLanguage.locale)))
                         .font(.display(58))
                         .monospacedDigit()
                         .foregroundStyle(.white)
@@ -398,7 +398,7 @@ struct HomeView: View {
             .buttonStyle(.brand)
             .accessibilityIdentifier("home.retry")
             if let last = usage.lastCleanup {
-                Text("home.lastCleanupBody \(String(localized: "noun.photos \(last.count)")) \(last.bytes.byteString)")
+                Text("home.lastCleanupBody \(AppLanguage.text("noun.photos \(last.count)")) \(last.bytes.byteString)")
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
             }

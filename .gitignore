@@ -31,3 +31,7 @@ Config/Secrets.xcconfig
 
 ## SDD scratch
 .superpowers/
+
+## Fonts used only to draw store pictures
+scripts/demo/.fonts/
+__pycache__/

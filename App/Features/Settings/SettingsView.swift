@@ -6,10 +6,12 @@ import UIKit
 struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
+    @Environment(LanguageSwitch.self) private var language
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.system.rawValue
 
     var body: some View {
         Form {
+            languageSection
             appearanceSection
             PurchasesSection()
             supportSection
@@ -21,6 +23,29 @@ struct SettingsView: View {
         .navigationTitle("settings.title")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("settings.root")
+    }
+
+    private var languageSection: some View {
+        Section {
+            HStack(spacing: 12) {
+                Label("settings.language", systemImage: "globe")
+                Spacer(minLength: 0)
+                DropdownPicker(
+                    title: AppLanguage.text("settings.language"),
+                    selection: Binding(get: { language.chosen }, set: { language.choose($0) }),
+                    options: AppLanguage.allCases.map { item in
+                        .init(
+                            value: item, title: item.name,
+                            detail: item == .system ? AppLanguage.phone?.name : nil,
+                            badge: item.letter, symbol: item == .system ? "iphone" : nil
+                        )
+                    }
+                )
+                .accessibilityIdentifier("settings.language")
+            }
+        } footer: {
+            if language.inUse != language.atStart { Text("settings.language.note") }
+        }
     }
 
     private var appearanceSection: some View {
