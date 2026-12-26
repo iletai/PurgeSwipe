@@ -19,7 +19,7 @@ struct LastCleanupCard: View {
                             .foregroundStyle(Palette.secondaryText)
                     }
                 }
-                Text("home.lastCleanupBody \(String(localized: "noun.photos \(last.count)")) \(last.bytes.byteString)")
+                Text("home.lastCleanupBody \(AppLanguage.text("noun.photos \(last.count)")) \(last.bytes.byteString)")
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
             }

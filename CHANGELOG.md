@@ -7,6 +7,7 @@ All notable user-facing changes. Format: [Keep a Changelog](https://keepachangel
 ### Added
 
 - Spanish, German, Japanese, French and Brazilian Portuguese.
+- Choose the app's language in Settings; it changes at once.
 
 ### Fixed
 
